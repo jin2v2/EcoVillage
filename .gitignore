@@ -1,0 +1,66 @@
+# 환경 변수와 비밀정보
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# 운영체제·에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# 로컬 툴 캐시
+.docker-config/
+.pnpm-store/
+.codex/
+.codex-tmp/
+
+# Java·Gradle
+backend/.gradle/
+backend/build/
+backend/HELP.md
+
+# Node.js·Expo·Next.js
+**/node_modules/
+student-app/.expo/
+student-app/.expo-shared/
+student-app/dist/
+student-app/coverage/
+teacher-web/.next/
+teacher-web/.next-stale-*/
+teacher-web/out/
+teacher-web/coverage/
+.next/
+**/*.tsbuildinfo
+
+# Python
+ai-service/.venv/
+ai-service/venv/
+ai-service/__pycache__/
+ai-service/.pytest_cache/
+ai-service/.mypy_cache/
+ai-service/.ruff_cache/
+ai-service/build/
+**/*.py[cod]
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/crash.log
+infra/terraform/backend.*.hcl
+!infra/terraform/backend.hcl.example
+infra/terraform/*.tfvars
+!infra/terraform/*.tfvars.example
+
+# 캐릭터 렌더 감사 산출물 (scripts/character/render-audit.js)
+artifacts/
+
+# 도트 원본 반입 폴더 (정규화 전 대용량 이미지). 결과물만 커밋한다.
+assets/characters/incoming/*
+!assets/characters/incoming/README.txt
+
+# 개인 권한 설정 (머신별)
+.claude/settings.local.json
