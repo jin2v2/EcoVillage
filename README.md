@@ -9,12 +9,14 @@
 **삼성 청년 SW · AI 아카데미(SSAFY) 15기 공통 프로젝트**<br>
 2026.07 – 2026.08　·　4인 팀 B201
 
-🏫 **실제 초등학교 교실에서 5학년 24명과 이틀간 경제 수업을 진행했습니다.**<br>
-수업 후 설문 **24건 중 23건**에서 재참여 의향을 **5점 만점**으로 평가했습니다.
+🏫 **초등학교 5학년 24명과 교실에서 이틀간 경제 수업을 진행했습니다.**<br>
+수업 후 설문에서 재참여 의향에 5점 만점을 준 응답은 **24건 중 23건**이었습니다.
 
-[서비스 소개](#서비스-소개) · [서비스 화면](#서비스-화면) · [기술 스택](#기술-스택) · [시스템 아키텍처](#시스템-아키텍처) · [팀 구성](#팀-구성) · [개인 기여](#개인-기여) · [문제 해결](#문제-해결)
+[서비스 소개](#서비스-소개) · [서비스 화면](#서비스-화면) · [기술 스택](#기술-스택) · [시스템 아키텍처](#시스템-아키텍처) · [팀 구성](#팀-구성) · [개인 기여](#개인-기여) · [문제 해결](#문제-해결) · [실행과 검증](#실행과-검증)
 
 </div>
+
+[**최상진의 담당 업무**](#개인-기여)　교사 웹·학생 앱 연동 · 캐릭터 상점 · [상품 14개 가격 변경 API 요청 **42회 → 1회**](#문제-해결)
 
 ## 서비스 소개
 
@@ -25,8 +27,6 @@
 | **돈을 벌어요** | 학급 화폐와 일자리를 정하고 급여를 지급합니다. | 급여 명세서에서 월급과 세금, 실제로 받은 돈을 비교합니다. |
 | **쓰거나 모아요** | 상점의 가격을 조정하고 저축과 모의 투자 활동을 엽니다. | 캐릭터 아이템을 사거나 저축하고, 가상 기업의 소식을 읽고 투자합니다. |
 | **함께 결정해요** | 수업 자료를 넘기고 퀴즈와 공동기금 투표를 진행합니다. | 같은 자료를 보며 문제를 풀고, 모인 돈을 어디에 쓸지 투표합니다. |
-
-[**최상진의 담당 업무 보기 →**](#개인-기여)　실시간 수업 연동 · 캐릭터 상점 · 상품 14개의 가격 변경 요청 **42회 → 1회**
 
 ## 서비스 화면
 
@@ -101,7 +101,7 @@
 | --- | --- |
 | [교사 수업 진행](teacher-web/app/lesson/LessonSequencePanel.tsx) | [경제 수업 자료 40장](teacher-web/public/lessons/manifest.json)을 회차별로 정리하고, 선택한 회차의 자료를 앞뒤로 넘기거나 수업을 종료하는 기능을 구현했습니다. |
 | [난이도별 퀴즈](teacher-web/app/quiz/EconomyQuizDifficultyPanel.tsx) | [고정 문항 30개](teacher-web/app/quiz/economyQuizBank.ts)를 세 난이도로 나눴습니다. 교사가 선택한 난이도의 10문항을 미리 보고 학급 문제은행에 등록하도록 했습니다. |
-| [상점 가격 조정](backend/src/main/java/com/b201/ecovillage/store/application/StorePriceInflationService.java) | 교사 웹과 서버에 일괄 인상 기능을 구현했습니다. 공개 상품 14개 기준으로 **가격 변경 요청을 42회에서 1회로** 줄였습니다. |
+| [상점 가격 조정](backend/src/main/java/com/b201/ecovillage/store/application/StorePriceInflationService.java) | 교사 웹과 서버에 일괄 인상 기능을 구현했습니다. 공개 상품 14개 기준으로 **교사 웹의 가격 변경 API 요청을 42회에서 1회로** 줄였습니다. |
 | [학생 구매](student-app/expo/src/features/store/api.ts) · [장비 저장](backend/src/main/java/com/b201/ecovillage/character/application/StudentCharacterProfileService.java) | 구매 성공 시 지갑·상점·보유 목록을 갱신하고, 잔액 부족과 품절을 구분해 안내했습니다. 서버에는 여러 부위의 장착 상태를 한 번에 교체하는 API를 추가했습니다. |
 
 ## 문제 해결
@@ -112,16 +112,18 @@
 
 [교사 웹](teacher-web/app/page.tsx#L4058-L4093)에서는 인상률을 한 번 보내고, [Spring 서비스](backend/src/main/java/com/b201/ecovillage/store/application/StorePriceInflationService.java)에서는 한 학급의 상품 가격을 한 트랜잭션에서 변경하도록 바꿨습니다.
 
-| 공개 상품 수 | 변경 전 요청 | 변경 후 요청 |
+**교사 웹의 가격 변경 API 요청만 셌습니다.** 학급 상태 조회와 변경 후 새로고침은 제외했습니다. 서버는 상품별 최신 버전을 조회하므로 상품이 늘면 DB 작업량도 늘어납니다.
+
+| 공개 상품 수 | 변경 전 API 요청 | 변경 후 API 요청 |
 | ---: | ---: | ---: |
 | 1개 | 3회 | 1회 |
 | **14개** | **42회** | **1회** |
 | 50개 | 150회 | 1회 |
 
 <details>
-<summary>요청 수를 센 방법과 가격 변경 규칙</summary>
+<summary><strong>모의 실험 조건과 가격 변경 규칙</strong></summary>
 
-변경 전후의 교사 웹 `applyInflation` 함수에 공개 상태의 모의 상품과 인상률 10%를 입력했습니다. 서버 호출을 모의 함수로 대체해 **가격을 바꾸는 명령**만 셌습니다. 학급 상태 조회와 결과 새로고침은 제외했습니다. 서버는 상품별로 최신 버전을 조회하므로 상품 수가 늘면 DB 작업량은 늘어납니다.
+변경 전후의 교사 웹 `applyInflation` 함수에 공개 상태의 모의 상품과 인상률 10%를 입력했습니다. 실제 서버 호출을 모의 함수로 대체해 가격 변경 명령을 셌습니다.
 
 - **판매 상태 유지** · 새 버전에 구매 가능 여부를 복사하고, 판매가 종료된 상품은 새 버전도 종료 상태로 둡니다. 가격이 상한을 넘으면 정책 상한을 적용합니다.
 - **중복 인상 방지** · 같은 교사가 동일한 요청 키와 내용으로 재시도하면 저장된 결과를 돌려줍니다. 같은 키에 다른 인상률이 들어오면 거절합니다.
@@ -135,11 +137,19 @@
 
 1. **교사 웹**이 다음 장을 요청하면 [수업 서비스](backend/src/main/java/com/b201/ecovillage/quiz/application/ImageLessonService.java#L232-L247)가 현재 위치를 변경합니다. 실제로 장이 바뀐 경우에만 활동 ID, 페이지 번호, 전체 장수와 제목을 담은 이벤트를 보냅니다.
 2. **학생 앱**은 [현재 수업의 WebSocket 채널](student-app/expo/src/features/classroom/presentationRealtime.ts)을 구독합니다. 변경 신호를 받으면 서버에서 현재 장을 다시 조회하고, 같은 이벤트 ID가 반복되면 건너뜁니다.
-3. **연결이 불안정할 때**는 [20초 주기 조회](student-app/expo/src/features/classroom/ClassroomProvider.tsx#L57-L83)를 유지합니다. 빠진 이벤트를 복구하라는 신호가 오면 현재 장을 다시 읽습니다.
+3. **이벤트 누락에 대비해** [20초 주기 조회](student-app/expo/src/features/classroom/ClassroomProvider.tsx#L57-L83)도 유지합니다. 복구 신호가 오면 현재 장을 즉시 다시 읽습니다.
 
-이렇게 하면 교사가 여러 장을 넘기는 동안 학생이 연결을 놓쳐도 마지막으로 열린 장을 기준으로 수업에 다시 합류할 수 있습니다.
+교사가 다음 장을 클릭한 순간부터 학생 화면이 바뀔 때까지 걸린 시간을 테스트 환경에서 변경 전후 각각 두 번 측정했습니다.
 
-### 3. 배낭을 착용했는데 끈이 사라지는 문제
+| 수업 자료 갱신 방식 | 1회차 | 2회차 |
+| --- | ---: | ---: |
+| 변경 전 · 주기적으로 조회 | 1,243 ms | 2,510 ms |
+| 변경 후 · WebSocket 이벤트 수신 후 조회 | **324 ms** | **303 ms** |
+
+변경 후 두 번 모두 약 0.3초 만에 화면이 바뀌었습니다. 실제 교실에서는 네트워크 상태와 접속 기기 수에 따라 결과가 달라질 수 있습니다.
+
+<details>
+<summary><strong>3. 배낭을 착용했는데 끈이 사라지는 문제</strong></summary>
 
 배낭을 등 뒤에 그렸더니 어깨끈이 거의 보이지 않았습니다. [배낭 이미지](student-app/expo/assets/character/items/back/back_backpack.png)에는 정면에서 보이는 끈만 들어 있었습니다. 원본을 [기본 몸체](student-app/expo/assets/character/base/base_default.png)와 겹쳐 보니 끈의 불투명 픽셀 284개 중 266개가 가려졌습니다.
 
@@ -148,6 +158,8 @@
 웹과 Expo에서 같은 [64×64 좌표](student-app/expo/src/features/character/core/canvas.ts)와 [합성 순서](student-app/expo/src/features/character/core/composition.ts)를 사용하도록 통일했습니다. [상품별 표시 규칙](student-app/expo/src/features/character/core/items.ts)에서 배낭 끈은 옷 위에, 날개와 꼬리는 몸 뒤에 배치했습니다.
 
 [상점 착용 미리보기 시안](assets/shop.webp) · [캐릭터 이미지 규격](docs/design/CHARACTER_ASSET_SPEC.md) · [장비 저장 테스트](backend/src/test/java/com/b201/ecovillage/character/application/StudentCharacterProfileEquipmentTest.java)
+
+</details>
 
 ## 회고와 개선 방향
 
