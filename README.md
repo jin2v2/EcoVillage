@@ -20,11 +20,17 @@
 
 ## 서비스 소개
 
-**어제 80비빔으로 살 수 있던 간식을 오늘은 왜 살 수 없을까요?** 이코빌리지에서 학생들은 학급 화폐인 ‘비빔’으로 월급을 받습니다. 이틀 동안 같은 상점을 두 번 방문하면서 물가가 오르면 같은 돈으로 살 수 있는 물건이 달라진다는 걸 경험합니다.
+**어제 80비빔으로 살 수 있던 간식을 오늘은 왜 살 수 없을까요?** 이코빌리지에서 학생들은 학급 화폐인 ‘비빔’으로 월급을 받습니다. 같은 돈으로 살 수 있는 물건이 어떻게 달라지는지 이틀에 걸쳐 직접 확인합니다.
+
+**월급 수령 → 소비·저축·투자 → 다음 날 가격 비교 → 학급 세금 사용처 투표**
+
+| 학생 태블릿 | 교사 웹 | 교실 공용 화면 |
+| --- | --- | --- |
+| 월급을 확인하고 소비·저축·투자를 선택합니다. | 급여를 지급하고 상점 가격을 바꿉니다. | [공개 범위](docs/EPHEMERAL_AUTH_STORAGE.md)에 따라 퀴즈 순위와 투표 집계를 공유합니다. |
 
 ### 서비스 화면
 
-첫날에는 [급여 명세서](student-app/expo/app/paystub.tsx)에서 실수령액을 확인하고 그 돈을 소비·저축·투자에 나눠 썼습니다. 다음 날에는 예금과 투자 결과를 확인하고 상점에 다시 들렀습니다. 아래는 수업에 사용한 시연 버전의 학생 화면입니다.
+수업에 사용한 시연 버전의 학생 화면입니다. 첫날 [급여 명세서](student-app/expo/app/paystub.tsx)를 받은 학생이 다음 날 같은 상점에 다시 들렀습니다.
 
 | ① 급여 명세서 | ② 모의 투자 |
 | :---: | :---: |
@@ -33,8 +39,6 @@
 | **③ 첫날의 상점** | **④ 물가가 오른 다음 날** |
 | <a href="assets/readme/shop-day1.png"><img src="assets/readme/shop-day1.png" width="425" alt="첫날 45비빔, 80비빔, 40비빔으로 표시된 상점 상품" /></a> | <a href="assets/readme/shop-day2.png"><img src="assets/readme/shop-day2.png" width="425" alt="물가 상승으로 각각 50비빔, 88비빔, 44비빔이 된 상품과 이전 가격" /></a> |
 | 가격과 재고를 확인합니다. 가운데 간식의 가격은 **80비빔**입니다. | 같은 간식이 **88비빔**으로 올랐습니다. 기존 가격과 바뀐 가격을 함께 보여 줍니다. |
-
-마지막에는 학급이 모은 세금을 어디에 쓸지 함께 투표했습니다.
 
 <details>
 <summary><strong>수업 자료와 교사·학생 화면 비교</strong></summary>
@@ -62,7 +66,13 @@
 
 ## 개인 기여
 
-교사가 물가를 올리는 순간에도 학생의 화면에는 이전 가격이 보일 수 있습니다. 저는 교사 웹에서는 **상점 가격을 한 번에 바꾸는 기능**을, 학생 앱에서는 **바뀐 가격을 확인한 뒤 구매하는 기능**을 구현했습니다. 수업 자료도 교사가 페이지를 넘기면 학생 태블릿에 같은 장이 뜨도록 연결했습니다.
+교사가 가격을 88비빔으로 올린 순간, 학생이 80비빔으로 보이는 간식을 누르면 어떻게 될까요? 저는 **학생이 새 가격을 확인한 뒤 결제할 수 있도록** 교사 웹과 학생 앱, 백엔드를 연결했습니다.
+
+| 담당 영역 | 직접 구현한 기능 |
+| --- | --- |
+| [상점과 구매](#1-상점의-모든-가격을-한-번에-바꾸기) | 학급 상품 가격 일괄 변경, 결제 전 가격 확인과 새 가격 안내 |
+| [수업 진행](#2-교사와-학생이-같은-수업-자료를-보도록-동기화하기) | 교사가 넘긴 페이지를 학생 태블릿에 동기화 |
+| [퀴즈와 캐릭터 상점](#추가-기여) | 난이도별 퀴즈 등록, 아이템 구매와 장착 상태 저장 |
 
 ## 문제 해결
 
@@ -72,7 +82,7 @@
 
 [교사 웹](teacher-web/app/page.tsx#L4058-L4093)에서는 인상률을 한 번 보내고, [Spring 서비스](backend/src/main/java/com/b201/ecovillage/store/application/StorePriceInflationService.java)에서는 한 학급의 상품 가격을 한 트랜잭션에서 변경하도록 바꿨습니다. 학생이 이전 가격을 보고 구매를 요청하면 [서버가 상품 버전을 확인해 결제를 중단](backend/src/main/java/com/b201/ecovillage/store/application/StorePurchaseService.java)하고 [앱이 새 가격을 보여 줍니다](student-app/expo/app/%28tabs%29/shop.tsx#L53-L69).
 
-**공개 상품 14개를 넣은 모의 실험에서 교사 웹의 가격 변경 요청이 42회에서 1회로 줄었습니다.** 학급 상태 조회와 화면 새로고침은 제외했습니다. 서버는 여전히 상품별로 최신 버전을 조회하므로 DB 작업량은 상품 수에 따라 늘어납니다.
+**모의 실험**　공개 상품 14개의 가격을 바꾸는 데 필요한 교사 웹 요청이 **42회에서 1회**로 줄었습니다. 학급 상태 조회와 화면 새로고침은 제외했습니다. 서버는 상품별로 최신 버전을 조회하므로 DB 작업량은 상품 수에 따라 늘어납니다.
 
 <details>
 <summary><strong>상품 수별 요청 횟수와 재시도 처리</strong></summary>
@@ -96,7 +106,7 @@
 
 [교사가 자료를 넘기면](backend/src/main/java/com/b201/ecovillage/quiz/application/ImageLessonService.java#L232-L247) 서버가 WebSocket으로 변경을 알리고, [학생 앱](student-app/expo/src/features/classroom/presentationRealtime.ts)이 현재 장을 다시 조회하도록 바꿨습니다. 같은 이벤트 ID는 한 번만 처리하고, 알림이 누락돼도 [20초마다 현재 장을 확인](student-app/expo/src/features/classroom/ClassroomProvider.tsx#L57-L83)합니다.
 
-교사가 다음 장을 클릭한 순간부터 학생 화면이 바뀔 때까지 걸린 시간을 테스트 환경에서 변경 전후 각각 두 번 측정했습니다.
+**테스트 환경 검증**　교사가 자료를 넘긴 뒤 학생 화면이 바뀌기까지 걸린 시간을 두 번씩 측정했습니다.
 
 | 수업 자료 갱신 방식 | 1회차 | 2회차 |
 | --- | ---: | ---: |
@@ -118,7 +128,15 @@
 
 [![교사 웹과 학생 앱이 Caddy를 거쳐 Spring Boot에 연결되고, 서버가 PostgreSQL과 Redis 및 FastAPI를 사용하는 구조](assets/readme/architecture.png)](assets/readme/architecture.png)
 
-교사 웹과 학생 앱은 같은 Spring Boot 서버에 연결됩니다. 수업 자료는 변경 알림을 받은 기기가 최신 장을 조회합니다. 금액이 바뀌는 [급여 지급](backend/src/main/java/com/b201/ecovillage/classroom/application/SalaryPayoutService.java)은 서버가 급여와 공제액을 계산해 원장에 기록합니다.
+교사 웹과 학생 앱은 같은 Spring Boot 서버에 연결됩니다. [급여 지급](backend/src/main/java/com/b201/ecovillage/classroom/application/SalaryPayoutService.java)부터 결제까지 금액을 결정하는 기준은 서버에 두었습니다.
+
+**설계 결정과 이유**
+
+| 상황 | 선택한 방식 | 이유 |
+| --- | --- | --- |
+| 교사가 학급 물가를 올릴 때 | 가격 변경을 한 트랜잭션으로 처리 | 중간에 실패해도 일부 상품만 새 가격으로 남지 않습니다. |
+| 학생이 이전 가격을 보고 구매할 때 | 결제 전에 상품 버전 대조 | 바뀐 가격을 확인한 뒤 구매할 기회를 줍니다. |
+| 수업 중 페이지 변경 알림이 누락될 때 | WebSocket 알림과 20초 주기 조회 병행 | 다음 알림을 기다리지 않고 현재 장으로 복귀합니다. |
 
 <details>
 <summary><strong>교실 연결과 교사 지원 기능</strong></summary>
@@ -187,6 +205,8 @@
 ## 실행과 검증
 
 [학생 앱](student-app/expo/README.md) · [교사 웹](teacher-web/README.md) · [백엔드](backend/README.md) · [AI 서비스](ai-service/README.md) · [로컬 실행 환경](compose.yaml)
+
+**코드 둘러보기**　[학생 화면](student-app/expo/app/) · [교사 수업 진행](teacher-web/app/) · [상점과 결제](backend/src/main/java/com/b201/ecovillage/store/) · [수업 이벤트](contracts/asyncapi.yaml)
 
 <details>
 <summary>학생 앱과 캐릭터 이미지, API 계약 검사하기</summary>
